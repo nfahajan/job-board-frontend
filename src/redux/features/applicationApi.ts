@@ -24,6 +24,11 @@ export interface JobSeekerStats {
   recentApplications: Application[];
 }
 
+export interface MonthlyStats {
+  month: string;
+  count: number;
+}
+
 export const applicationApi = api.injectEndpoints({
   endpoints: (builder) => ({
     // Get my applications
@@ -138,6 +143,12 @@ export const applicationApi = api.injectEndpoints({
       query: () => ({ url: "/application/my-stats" }),
       providesTags: [{ type: tagTypes.application, id: "STATS" }],
     }),
+
+    // Monthly application stats for chart
+    getMonthlyStats: builder.query<ApiResponse<MonthlyStats[]>, void>({
+      query: () => ({ url: "/application/monthly-stats" }),
+      providesTags: [{ type: tagTypes.application, id: "MONTHLY_STATS" }],
+    }),
   }),
 });
 
@@ -151,4 +162,5 @@ export const {
   useGetEmployerApplicationsQuery,
   useGetMyStatsQuery,
   useGetEmployerStatsQuery,
+  useGetMonthlyStatsQuery,
 } = applicationApi;

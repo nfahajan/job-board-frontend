@@ -1,40 +1,56 @@
 "use client";
 
-import { useState } from "react";
-import { Search, MapPin } from "lucide-react";
-import bg from "../../../public/assets/heroBackground.png";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { Search, Loader2 } from "lucide-react";
 import seeker from "../../../public/assets/seeker.jpg";
 import hr from "../../../public/assets/hr.jpg";
 
 import Image from "next/image";
+
 export function Hero() {
+  const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
-  const [location, setLocation] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Navigate to jobs page with search params
+    setIsSearching(true);
+
+    // Build search parameters
     const params = new URLSearchParams();
-    if (searchTerm) params.append("search", searchTerm);
-    if (location) params.append("location", location);
-    window.location.href = `/jobs?${params.toString()}`;
+    if (searchTerm.trim()) params.append("searchTerm", searchTerm.trim());
+
+    // Navigate to jobs page with search params
+    const searchUrl = `/jobs${params.toString() ? `?${params.toString()}` : ""}`;
+    router.push(searchUrl);
+
+    // Reset loading state after navigation
+    setTimeout(() => setIsSearching(false), 1000);
   };
 
-  const handlePopularSearch = (searchTerm: string) => {
-    setSearchTerm(searchTerm);
+  const handlePopularSearch = (term: string) => {
+    setSearchTerm(term);
+    // Auto-submit after setting the search term
+    setTimeout(() => {
+      const params = new URLSearchParams();
+      params.append("searchTerm", term);
+      router.push(`/jobs?${params.toString()}`);
+    }, 100);
   };
 
+  // Data-driven popular searches based on common job types and technologies
   const popularSearches = [
-    "Designer",
-    "Developer",
-    "Web",
-    "iOS",
-    "PHP",
-    "Senior",
-    "Engineer",
-    "Manager",
+    "Frontend Developer",
+    "Backend Developer",
+    "Full Stack",
     "React",
     "Node.js",
+    "Python",
+    "JavaScript",
+    "UI/UX Designer",
+    "Product Manager",
+    "Data Scientist",
   ];
 
   return (
@@ -56,7 +72,7 @@ export function Hero() {
             {/* Main Heading */}
             <div className="space-y-4">
               <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-900 leading-tight">
-                There Are <span className="text-primary font-bold">93,178</span>
+                There Are <span className="text-primary font-bold">3000</span>
                 <br />
                 Postings Here For you!
               </h1>
@@ -73,34 +89,27 @@ export function Hero() {
                   <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <input
                     type="text"
-                    placeholder="Job title, keywords, or company"
+                    placeholder="Job title, keywords"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                </div>
-
-                {/* Divider */}
-                <div className="hidden sm:block w-px bg-gray-200 my-2"></div>
-
-                {/* Location Input */}
-                <div className="flex-1 relative">
-                  <MapPin className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="City or postcode"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full pl-12 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50"
                   />
                 </div>
 
                 {/* Search Button */}
                 <button
                   type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-medium transition-colors duration-200 whitespace-nowrap"
+                  disabled={isSearching}
+                  className="bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white px-8 py-3 rounded-lg font-medium transition-colors duration-200 whitespace-nowrap flex items-center justify-center min-w-[120px]"
                 >
-                  Find Jobs
+                  {isSearching ? (
+                    <>
+                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      Searching...
+                    </>
+                  ) : (
+                    "Find Jobs"
+                  )}
                 </button>
               </div>
             </form>
@@ -184,7 +193,7 @@ export function Hero() {
               </div>
               <div className="relative flex flex-col gap-1 px-3 pt-[50px] sm:gap-1.5 sm:px-4 sm:pt-[60px] md:pt-[75px] lg:px-5 lg:pt-[89px]">
                 <h3 className="text-[28px] font-medium uppercase leading-[32px] tracking-[1px] text-black sm:text-[32px] sm:leading-[36px] sm:tracking-[1.2px] md:text-[40px] md:leading-[44px] lg:text-[48px] lg:leading-[52px] lg:tracking-[1.44px]">
-                  1M+
+                  2M+
                 </h3>
                 <p className="text-[11px] font-normal leading-4 tracking-[0.33px] text-[#070803] sm:text-[12px] sm:leading-5 sm:tracking-[0.36px] md:text-[13px] lg:text-[15px] lg:leading-6 lg:tracking-[0.45px]">
                   Candidate

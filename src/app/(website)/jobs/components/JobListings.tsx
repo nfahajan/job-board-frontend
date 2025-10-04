@@ -42,6 +42,7 @@ export function JobListings({
       limit: jobsPerPage,
       sortBy: sortBy,
     };
+    console.log("API Filters being sent:", filtersOut);
     return filtersOut;
   }, [filters, currentPage, jobsPerPage, sortBy]);
 

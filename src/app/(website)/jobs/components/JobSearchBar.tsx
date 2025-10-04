@@ -20,6 +20,13 @@ export function JobSearchBar({
   const [location, setLocation] = useState(initialValues.location);
   const [category, setCategory] = useState(initialValues.category);
 
+  // Update local state when initialValues change (from URL params)
+  useEffect(() => {
+    setQuery(initialValues.query);
+    setLocation(initialValues.location);
+    setCategory(initialValues.category);
+  }, [initialValues]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearchChange({ query, location, category });

@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { JobSearchBar } from "./JobSearchBar";
 import { JobSidebar } from "./JobSidebar";
 import { JobListings } from "./JobListings";
 
 export default function Jobs() {
+  const searchParams = useSearchParams();
+
   const [searchFilters, setSearchFilters] = useState({
     query: "",
     location: "",
@@ -20,6 +23,26 @@ export default function Jobs() {
   const [currentPage, setCurrentPage] = useState(1);
   const [jobsPerPage] = useState(12);
   const [sortBy, setSortBy] = useState("relevance");
+
+  // Read URL parameters on component mount
+  useEffect(() => {
+    const searchTerm = searchParams.get("searchTerm");
+    const location = searchParams.get("location");
+
+    console.log("URL params:", { searchTerm, location });
+
+    if (searchTerm || location) {
+      const newFilters = {
+        query: searchTerm || "",
+        location: location || "",
+      };
+      console.log("Setting search filters:", newFilters);
+      setSearchFilters((prev) => ({
+        ...prev,
+        ...newFilters,
+      }));
+    }
+  }, [searchParams]);
 
   const handleSearchChange = (filters: any) => {
     setSearchFilters({ ...searchFilters, ...filters });

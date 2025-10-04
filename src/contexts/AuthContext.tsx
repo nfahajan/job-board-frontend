@@ -17,7 +17,6 @@ import {
   setTokens,
   clearTokens,
   isTokenExpired,
-  getUserFromToken,
 } from "@/lib/auth-utils";
 
 interface AuthContextType {

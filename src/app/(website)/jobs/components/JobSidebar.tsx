@@ -25,6 +25,7 @@ export function JobSidebar({ filters, onFilterChange }: JobSidebarProps) {
 
   // Backend enum values for JobType
   const jobTypes = [
+    { id: "all", label: "All Types" },
     { id: "FULL_TIME", label: "Full Time" },
     { id: "PART_TIME", label: "Part Time" },
     { id: "CONTRACT", label: "Contract" },
@@ -58,11 +59,12 @@ export function JobSidebar({ filters, onFilterChange }: JobSidebarProps) {
   ];
 
   const handleJobTypeChange = (jobTypeId: string) => {
-    const updatedJobTypes = localFilters.jobType.includes(jobTypeId)
-      ? localFilters.jobType.filter((id: string) => id !== jobTypeId)
-      : [...localFilters.jobType, jobTypeId];
-
-    const newFilters = { ...localFilters, jobType: updatedJobTypes };
+    // For radio buttons, we only allow one selection at a time
+    // If "all" is selected, clear the job type filter
+    const newFilters = {
+      ...localFilters,
+      jobType: jobTypeId === "all" ? [] : [jobTypeId],
+    };
     setLocalFilters(newFilters);
     onFilterChange(newFilters);
   };
@@ -135,19 +137,19 @@ export function JobSidebar({ filters, onFilterChange }: JobSidebarProps) {
         </div>
         <div className="space-y-3">
           {jobTypes.map((type) => (
-            <label
-              key={type.id}
-              className="flex items-center justify-between cursor-pointer"
-            >
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={localFilters.jobType.includes(type.id)}
-                  onChange={() => handleJobTypeChange(type.id)}
-                  className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
-                />
-                <span className="ml-3 text-gray-700">{type.label}</span>
-              </div>
+            <label key={type.id} className="flex items-center cursor-pointer">
+              <input
+                type="radio"
+                name="jobType"
+                checked={
+                  type.id === "all"
+                    ? localFilters.jobType.length === 0
+                    : localFilters.jobType.includes(type.id)
+                }
+                onChange={() => handleJobTypeChange(type.id)}
+                className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500"
+              />
+              <span className="ml-3 text-gray-700">{type.label}</span>
             </label>
           ))}
         </div>

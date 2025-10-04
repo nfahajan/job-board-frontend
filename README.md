@@ -1,4 +1,4 @@
-# Job Board(Workify) Frontend
+# Workify Frontend
 
 A modern job portal frontend application built with Next.js, React, TypeScript, and Tailwind CSS.
 
@@ -62,7 +62,32 @@ A modern job portal frontend application built with Next.js, React, TypeScript, 
 5. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
 
+## 🏗️ Project Structure
 
+```
+src/
+├── app/                    # Next.js 13+ app directory
+│   ├── globals.css        # Global styles
+│   ├── layout.tsx         # Root layout
+│   ├── page.tsx           # Home page
+│   └── providers.tsx      # App providers
+├── components/            # React components
+│   ├── auth/             # Authentication components
+│   ├── dashboard/        # Dashboard components
+│   ├── home/             # Homepage components
+│   ├── layout/           # Layout components
+│   └── ui/               # Reusable UI components
+├── lib/                  # Utility libraries
+│   ├── api.ts           # API client configuration
+│   └── utils.ts         # Utility functions
+├── store/               # Redux store
+│   ├── api.ts          # RTK Query API slice
+│   ├── index.ts        # Store configuration
+│   └── slices/         # Redux slices
+├── types/              # TypeScript type definitions
+│   └── index.ts       # Main types file
+└── hooks/             # Custom React hooks
+```
 
 ## 🎯 Available Scripts
 
@@ -174,9 +199,32 @@ The app can be deployed to any platform that supports Next.js:
 | `GOOGLE_CLIENT_ID`     | Google OAuth Client ID    | No       |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Secret       | No       |
 
+## 🤝 Contributing
 
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📞 Support
+
+For support and questions:
+
+- Email: support@workify.com
+- GitHub Issues: [Create an issue](link-to-issues)
 
 ## 📝 License
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
+## 🙏 Acknowledgments
+
+- Next.js team for the amazing framework
+- Tailwind CSS for the utility-first approach
+- Radix UI for accessible component primitives
+- The open-source community for inspiration and tools
+
+---
+
+Built with ❤️ by the Workify Team

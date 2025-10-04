@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/hooks/useAuth";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   Briefcase,
   FileText,
@@ -25,7 +25,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import Link from "next/link";
-import { useGetMyStatsQuery } from "@/redux/features/applicationApi";
+import {
+  useGetMyStatsQuery,
+  useGetMonthlyStatsQuery,
+} from "@/redux/features/applicationApi";
 
 const statCards = (stats: {
   totalApplications: number;
@@ -67,60 +70,6 @@ const statCards = (stats: {
   },
 ];
 
-const chartData = [
-  { month: "January", views: 200 },
-  { month: "February", views: 150 },
-  { month: "March", views: 220 },
-  { month: "April", views: 350 },
-  { month: "May", views: 220 },
-  { month: "June", views: 250 },
-];
-
-const notifications = [
-  {
-    name: "Henry Wilson",
-    action: "applied for a job",
-    position: "Product Designer",
-    avatar: "HW",
-    bgColor: "bg-blue-100",
-  },
-  {
-    name: "Raul Costa",
-    action: "applied for a job",
-    position: "Product Manager, Risk",
-    avatar: "RC",
-    bgColor: "bg-green-100",
-  },
-  {
-    name: "Jack Milk",
-    action: "applied for a job",
-    position: "Technical Architect",
-    avatar: "JM",
-    bgColor: "bg-blue-100",
-  },
-  {
-    name: "Michel Arian",
-    action: "applied for a job",
-    position: "Software Engineer",
-    avatar: "MA",
-    bgColor: "bg-green-100",
-  },
-  {
-    name: "Wade Warren",
-    action: "applied for a job",
-    position: "Web Developer",
-    avatar: "WW",
-    bgColor: "bg-blue-100",
-  },
-  {
-    name: "Michel Arian",
-    action: "applied for a job",
-    position: "Software Engineer",
-    avatar: "MA",
-    bgColor: "bg-green-100",
-  },
-];
-
 interface Job {
   id: string;
   title: string;
@@ -138,7 +87,12 @@ interface Job {
 export default function JobSeekerDashboard() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
+  const [chartPeriod, setChartPeriod] = useState("6months");
+
   const { data: statsData, isLoading: isStatsLoading } = useGetMyStatsQuery();
+  const { data: monthlyStatsData, isLoading: isMonthlyStatsLoading } =
+    useGetMonthlyStatsQuery();
+
   const stats = statsData?.data || {
     totalApplications: 0,
     pendingApplications: 0,
@@ -148,6 +102,37 @@ export default function JobSeekerDashboard() {
     acceptedApplications: 0,
     recentApplications: [],
   };
+
+  // Transform monthly stats data for the chart
+  const allChartData = monthlyStatsData?.data || [];
+
+  // Filter chart data based on selected period
+  const chartData = useMemo(() => {
+    if (!allChartData.length) return [];
+
+    const currentMonth = new Date().getMonth();
+    let monthsToShow = 12; // Default to all months
+
+    switch (chartPeriod) {
+      case "1month":
+        monthsToShow = 1;
+        break;
+      case "3months":
+        monthsToShow = 3;
+        break;
+      case "6months":
+        monthsToShow = 6;
+        break;
+      case "12months":
+        monthsToShow = 12;
+        break;
+      default:
+        monthsToShow = 12;
+    }
+
+    // Return the last N months
+    return allChartData.slice(-monthsToShow);
+  }, [allChartData, chartPeriod]);
 
   // Auth check - redirect if not authenticated or not job seeker
   useEffect(() => {
@@ -178,7 +163,7 @@ export default function JobSeekerDashboard() {
     }
   };
 
-  if (isLoading || isStatsLoading) {
+  if (isLoading || isStatsLoading || isMonthlyStatsLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -221,22 +206,23 @@ export default function JobSeekerDashboard() {
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Profile Views Chart */}
-          <div className="lg:col-span-2">
+        <div className="">
+          {/* Applications  Chart */}
+          <div>
             <Card className="border-0 shadow-sm">
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle className="text-lg font-semibold">
-                  Your Profile Views
+                  Your Applications
                 </CardTitle>
-                <Select defaultValue="6months">
+                <Select value={chartPeriod} onValueChange={setChartPeriod}>
                   <SelectTrigger className="w-32">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="6months">Last 6 Months</SelectItem>
-                    <SelectItem value="3months">Last 3 Months</SelectItem>
                     <SelectItem value="1month">Last Month</SelectItem>
+                    <SelectItem value="3months">Last 3 Months</SelectItem>
+                    <SelectItem value="6months">Last 6 Months</SelectItem>
+                    <SelectItem value="12months">Last 12 Months</SelectItem>
                   </SelectContent>
                 </Select>
               </CardHeader>
@@ -257,7 +243,7 @@ export default function JobSeekerDashboard() {
                       />
                       <Line
                         type="monotone"
-                        dataKey="views"
+                        dataKey="count"
                         stroke="#3B82F6"
                         strokeWidth={3}
                         dot={{ fill: "#3B82F6", strokeWidth: 2, r: 4 }}
@@ -265,41 +251,6 @@ export default function JobSeekerDashboard() {
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Notifications */}
-          <div>
-            <Card className="border-0 shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg font-semibold">
-                  Notifications
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {notifications.map((notification, index) => (
-                  <div key={index} className="flex items-start space-x-3">
-                    <Avatar className="h-8 w-8">
-                      <AvatarFallback
-                        className={`text-xs ${notification.bgColor}`}
-                      >
-                        {notification.avatar}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm text-gray-900">
-                        <span className="font-medium">{notification.name}</span>{" "}
-                        <span className="text-gray-600">
-                          {notification.action}
-                        </span>{" "}
-                        <span className="text-blue-600">
-                          {notification.position}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                ))}
               </CardContent>
             </Card>
           </div>
