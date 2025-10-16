@@ -18,7 +18,8 @@ import {
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Eye, EyeOff, Mail, Lock, AlertCircle } from "lucide-react";
-
+import logo from "../../../../../../public/assets/mainlogo.png"
+import Image from "next/image";
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
@@ -53,6 +54,9 @@ export default function Login() {
     <div className="min-h-screen flex items-center justify-center bg-blue-50/20 p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
+          <div className="h-16">
+            <Image src={logo} alt="logo" width={400} height={300} className="w-full h-full object-contain" />
+          </div>
           <CardTitle className="text-2xl font-bold text-center">
             Welcome back to Workify
           </CardTitle>

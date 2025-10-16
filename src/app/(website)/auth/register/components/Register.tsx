@@ -9,6 +9,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import logo from "../../../../../../public/assets/mainlogo.png";
+
 import {
   Card,
   CardContent,
@@ -37,6 +39,7 @@ import {
 } from "lucide-react";
 import { useDropzone } from "react-dropzone";
 import { useSearchParams } from "next/navigation";
+import Image from "next/image";
 
 // Enhanced validation schemas with production-level validation
 const jobSeekerSchema = z
@@ -55,22 +58,8 @@ const jobSeekerSchema = z
         "Password must contain at least one uppercase letter, one lowercase letter, and one number"
       ),
     confirmPassword: z.string(),
-    firstName: z
-      .string()
-      .min(2, "First name must be at least 2 characters")
-      .max(50, "First name is too long")
-      .regex(
-        /^[a-zA-Z\s'-]+$/,
-        "First name can only contain letters, spaces, hyphens, and apostrophes"
-      ),
-    lastName: z
-      .string()
-      .min(2, "Last name must be at least 2 characters")
-      .max(50, "Last name is too long")
-      .regex(
-        /^[a-zA-Z\s'-]+$/,
-        "Last name can only contain letters, spaces, hyphens, and apostrophes"
-      ),
+    firstName: z.string(),
+    lastName: z.string(),
     phone: z
       .string()
       .min(10, "Phone number must be at least 10 digits")
@@ -103,22 +92,8 @@ const employerSchema = z
         "Password must contain at least one uppercase letter, one lowercase letter, and one number"
       ),
     confirmPassword: z.string(),
-    firstName: z
-      .string()
-      .min(2, "First name must be at least 2 characters")
-      .max(50, "First name is too long")
-      .regex(
-        /^[a-zA-Z\s'-]+$/,
-        "First name can only contain letters, spaces, hyphens, and apostrophes"
-      ),
-    lastName: z
-      .string()
-      .min(2, "Last name must be at least 2 characters")
-      .max(50, "Last name is too long")
-      .regex(
-        /^[a-zA-Z\s'-]+$/,
-        "Last name can only contain letters, spaces, hyphens, and apostrophes"
-      ),
+    firstName: z.string(),
+    lastName: z.string(),
     companyName: z
       .string()
       .min(2, "Company name must be at least 2 characters")
@@ -314,8 +289,7 @@ export default function Register() {
         {
           method: "POST",
           headers: {
-            "X-Requested-With": "XMLHttpRequest", // CSRF protection
-            // Don't set Content-Type, let browser set it with boundary
+            "X-Requested-With": "XMLHttpRequest",
           },
           body: formData,
         }
@@ -398,7 +372,6 @@ export default function Register() {
       formData.append("website", sanitizedData.website);
       formData.append("address", sanitizedData.address);
 
-      // Add logo file if provided
       if (logoFile) {
         setUploadProgress(25);
         formData.append("logo", logoFile, logoFile.name);
@@ -411,8 +384,7 @@ export default function Register() {
         {
           method: "POST",
           headers: {
-            "X-Requested-With": "XMLHttpRequest", // CSRF protection
-            // Don't set Content-Type, let browser set it with boundary
+            "X-Requested-With": "XMLHttpRequest",
           },
           body: formData,
         }
@@ -468,6 +440,15 @@ export default function Register() {
     <div className="min-h-screen py-16  flex items-center justify-center bg-blue-50/20 p-4">
       <Card className="w-full max-w-2xl">
         <CardHeader className="space-y-1">
+          <div className="h-16">
+            <Image
+              src={logo}
+              alt="logo"
+              width={400}
+              height={300}
+              className="w-full h-full object-contain"
+            />
+          </div>
           <CardTitle className="text-2xl font-bold text-center">
             Join Workify
           </CardTitle>
